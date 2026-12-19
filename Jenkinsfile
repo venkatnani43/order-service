@@ -7,7 +7,7 @@ pipeline {
         OPENSHIFT_PROJECT = 'venkat-43-dev'
         DEPLOYMENT_NAME = 'order-service'
         CONTAINER_NAME = 'order-service'
-        OC = 'C:\\OpenShift\\oc.exe'
+        OC = 'D:\\2027\\oc.exe'
     }
 
     stages {
