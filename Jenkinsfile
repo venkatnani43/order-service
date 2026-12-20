@@ -117,6 +117,12 @@ pipeline {
                     "%OC%" get pods
                     if errorlevel 1 exit /b 1
 
+                    "%OC%" apply -f openshift/service.yml
+                    if errorlevel 1 exit /b 1
+
+                    "%OC%" apply -f openshift/route.yml
+                     if errorlevel 1 exit /b 1
+
                     echo Deployment completed!
                     '''
                 }
