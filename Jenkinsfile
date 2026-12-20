@@ -95,7 +95,7 @@ pipeline {
 
                     echo Creating or updating Secret...
 
-                    "%OC%" create secret generic mysql-secret --from-literal=DB_USERNAME="%DB_USERNAME%" --from-literal=DB_PASSWORD="%DB_PASSWORD%" --dry-run=client -o yaml | "%OC%" apply -f -
+                    "%OC%" create secret generic mysql-secret --from-literal=DB_USERNAME="%DB_USERNAME%" --from-literal=DB_PASSWORD="%DB_PASSWORD%" --dry-run=client -o yml | "%OC%" apply -f -
                     if errorlevel 1 exit /b 1
 
                     echo Applying Deployment...
