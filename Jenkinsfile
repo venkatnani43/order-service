@@ -90,7 +90,7 @@ pipeline {
 
                     echo Applying ConfigMap...
 
-                    "%OC%" apply -f openshift/configmap.yaml
+                    "%OC%" apply -f openshift/configmap.yml
                     if errorlevel 1 exit /b 1
 
                     echo Creating or updating Secret...
@@ -100,7 +100,7 @@ pipeline {
 
                     echo Applying Deployment...
 
-                    "%OC%" apply -f openshift/deployment.yaml
+                    "%OC%" apply -f openshift/deployment.yml
                     if errorlevel 1 exit /b 1
 
                     echo Updating application image...
