@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -68,10 +67,20 @@ pipeline {
                     string(
                         credentialsId: 'openshift-server',
                         variable: 'OPENSHIFT_SERVER'
+                    ),
+                    string(
+                        credentialsId: 'mysql-username',
+                        variable: 'DB_USERNAME'
+                    ),
+                    string(
+                        credentialsId: 'mysql-password',
+                        variable: 'DB_PASSWORD'
                     )
                 ]) {
                     bat '''
                     @echo off
+
+                    echo Logging into OpenShift...
 
                     "%OC%" login "%OPENSHIFT_SERVER%" --token="%OPENSHIFT_TOKEN%"
                     if errorlevel 1 exit /b 1
@@ -79,16 +88,37 @@ pipeline {
                     "%OC%" project %OPENSHIFT_PROJECT%
                     if errorlevel 1 exit /b 1
 
-                    "%OC%" scale deployment/%DEPLOYMENT_NAME% --replicas=1
+                    echo Applying ConfigMap...
+
+                    "%OC%" apply -f openshift/configmap.yaml
                     if errorlevel 1 exit /b 1
+
+                    echo Creating or updating Secret...
+
+                    "%OC%" create secret generic mysql-secret --from-literal=DB_USERNAME="%DB_USERNAME%" --from-literal=DB_PASSWORD="%DB_PASSWORD%" --dry-run=client -o yaml | "%OC%" apply -f -
+                    if errorlevel 1 exit /b 1
+
+                    echo Applying Deployment...
+
+                    "%OC%" apply -f openshift/deployment.yaml
+                    if errorlevel 1 exit /b 1
+
+                    echo Updating application image...
 
                     "%OC%" set image deployment/%DEPLOYMENT_NAME% %CONTAINER_NAME%=%DOCKER_IMAGE%:%IMAGE_TAG%
                     if errorlevel 1 exit /b 1
 
+                    echo Waiting for rollout...
+
                     "%OC%" rollout status deployment/%DEPLOYMENT_NAME% --timeout=180s
                     if errorlevel 1 exit /b 1
 
+                    echo Checking Pods...
+
                     "%OC%" get pods
+                    if errorlevel 1 exit /b 1
+
+                    echo Deployment completed!
                     '''
                 }
             }
@@ -101,7 +131,7 @@ pipeline {
         }
 
         failure {
-            echo 'FAILURE: Check the Jenkins Console Output.'
+            echo 'FAILURE: Check Jenkins Console Output.'
         }
     }
 }
