@@ -1,3 +1,4 @@
+
 apiVersion: apps/v1
 kind: Deployment
 
@@ -10,11 +11,13 @@ spec:
   selector:
     matchLabels:
       app: order-service
+      deployment: order-service
 
   template:
     metadata:
       labels:
         app: order-service
+        deployment: order-service
 
     spec:
       containers:
